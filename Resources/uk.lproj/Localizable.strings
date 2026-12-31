@@ -1,0 +1,42 @@
+/* Menu */
+"About LifeIsMusic" = "Про LifeIsMusic";
+"Settings…" = "Налаштування…";
+"Hide LifeIsMusic" = "Сховати LifeIsMusic";
+"Hide Others" = "Сховати інші";
+"Quit LifeIsMusic" = "Завершити LifeIsMusic";
+"File" = "Файл";
+"Add Music…" = "Додати музику…";
+"Close Window" = "Закрити вікно";
+"Edit" = "Редагування";
+"Undo" = "Скасувати";
+"Cut" = "Вирізати";
+"Copy" = "Скопіювати";
+"Paste" = "Вставити";
+"Select All" = "Вибрати все";
+"Find" = "Пошук";
+"Controls" = "Керування";
+"Play or Pause" = "Грати або пауза";
+"Next" = "Наступна";
+"Previous" = "Попередня";
+"Window" = "Вікно";
+"Minimize" = "Згорнути";
+"Enter Full Screen" = "На весь екран";
+
+/* Adding music */
+"Choose a folder with music or single songs" = "Вибери папку з музикою або окремі пісні";
+"Add" = "Додати";
+"The file “%@” is gone" = "Файлу «%@» більше немає";
+
+/* YouTube and SoundCloud */
+"YouTube video" = "Відео YouTube";
+"SoundCloud player" = "Плеєр SoundCloud";
+"SoundCloud didn’t answer" = "SoundCloud не відповів";
+"Click the video with this song. LifeIsMusic will remember it." = "Клацни відео з цією піснею. LifeIsMusic запамʼятає вибір.";
+"YouTube key" = "Ключ YouTube";
+"Key" = "Ключ";
+"Paste a new key" = "Встав новий ключ";
+"Paste your free YouTube Data API key. It is only stored in the keychain of this Mac." = "Встав свій безкоштовний ключ YouTube Data API. Він зберігається лише у Звʼязці ключів цього Mac.";
+"Save" = "Зберегти";
+"Cancel" = "Скасувати";
+"Delete Key" = "Видалити ключ";
+"YouTube answered with error %d: the key is wrong or its daily limit is used up" = "YouTube відповів помилкою %d: ключ не підходить або денний ліміт вичерпано";

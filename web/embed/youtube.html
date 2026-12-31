@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #000;
+      }
+      #player {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="player"></div>
+    <script>
+      // The official YouTube player. Swift calls "embed" and gets events back.
+      const PLAYING = 1, BUFFERING = 3, ENDED = 0;
+
+      let player;
+      let isReady = false;
+      let requested = ''; // video that was asked for last
+      let hasStarted = false; // it has really played since then
+      let shouldPlay = false;
+
+      const send = (message) => webkit.messageHandlers.embed.postMessage(message);
+      const currentId = () => player.getVideoData?.()?.video_id || requested;
+
+      function reportTime() {
+        if (!isReady || !player.getCurrentTime) return;
+        const state = player.getPlayerState();
+        send({
+          event: 'time',
+          id: currentId(),
+          time: player.getCurrentTime() || 0,
+          clock: Date.now(),
+          active: state === PLAYING || state === BUFFERING,
+          running: state === PLAYING,
+          length: player.getDuration() || 0,
+        });
+      }
+
+      const embed = {
+        load(id, time, play) {
+          requested = id;
+          hasStarted = false;
+          shouldPlay = play;
+          if (play) player.loadVideoById(id, time);
+          else player.cueVideoById(id, time);
+        },
+        play() {
+          shouldPlay = true;
+          player.playVideo();
+        },
+        pause() {
+          shouldPlay = false;
+          player.pauseVideo();
+        },
+        seek(time) {
+          // Before the first second of playback seekTo is ignored, so the video is loaded again.
+          if (shouldPlay && !hasStarted) {
+            player.loadVideoById(requested, time);
+            return;
+          }
+          player.seekTo(time, true);
+          if (shouldPlay && player.getPlayerState() !== PLAYING) player.playVideo();
+          reportTime();
+        },
+        stop: () => player.stopVideo(),
+        unmute: () => player.unMute(),
+      };
+
+      window.onYouTubeIframeAPIReady = () => {
+        player = new YT.Player('player', {
+          width: '100%',
+          height: '100%',
+          playerVars: { playsinline: 1, controls: 1, rel: 0, iv_load_policy: 3, origin: location.origin },
+          events: {
+            onReady() {
+              isReady = true;
+              if (window.startMuted) player.mute();
+              send({ event: 'pageReady' });
+            },
+            onError: (error) => send({ event: 'fail', id: requested, reason: error.data }),
+            onStateChange({ data }) {
+              if (data === PLAYING && currentId() === requested) hasStarted = true;
+              reportTime();
+              if (data === ENDED) send({ event: 'end', id: currentId() });
+            },
+          },
+        });
+      };
+
+      setInterval(() => {
+        if (isReady && player.getPlayerState?.() === PLAYING) reportTime();
+      }, 500);
+    </script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+  </body>
+</html>

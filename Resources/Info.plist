@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>LifeIsMusic</string>
+	<key>CFBundleDisplayName</key>
+	<string>LifeIsMusic</string>
+	<key>CFBundleIdentifier</key>
+	<string>ua.lifeismusic.mac</string>
+	<key>CFBundleExecutable</key>
+	<string>LifeIsMusic</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>10</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>uk</string>
+	</array>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.music</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>MIT License</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>LifeIsMusic only listens to its own sound to keep the lyrics in time. Nothing is recorded.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>To play music from the folder you have added.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>To play music from the folder you have added.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>To play music from the folder you have added.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>To play music from the disk you have added.</string>
+</dict>
+</plist>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #000;
+      }
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="frame" allow="autoplay" title="SoundCloud"></iframe>
+    <script src="https://w.soundcloud.com/player/api.js"></script>
+    <script>
+      // The official SoundCloud widget. Swift calls "embed" and gets events back.
+      const OPTIONS = {
+        visual: true,
+        show_artwork: true,
+        hide_related: true,
+        show_comments: false,
+        show_reposts: false,
+        show_teaser: false,
+        buying: false,
+        sharing: false,
+        download: false,
+        color: '#8a7a4a',
+      };
+
+      const frame = document.getElementById('frame');
+      let widget;
+      let request = 0; // grows with every loaded song
+      let requested = '';
+      let loaded = ''; // empty until the song is ready
+      let length = 0;
+      let position = 0;
+      let startAt = 0;
+      let isPlaying = false;
+
+      const send = (message) => webkit.messageHandlers.embed.postMessage(message);
+      const reportTime = () =>
+        send({
+          event: 'time',
+          id: loaded || '-',
+          time: position,
+          clock: Date.now(),
+          active: isPlaying,
+          running: isPlaying,
+          length,
+        });
+
+      const widgetUrl = (path, options = {}) =>
+        'https://w.soundcloud.com/player/?' +
+        new URLSearchParams({ url: 'https://api.soundcloud.com/' + path, auto_play: false, ...options });
+
+      function onLoaded(number) {
+        if (number !== request) return;
+        loaded = requested;
+        widget.setVolume(window.startMuted ? 0 : 100);
+        widget.getDuration((duration) => {
+          length = duration / 1000;
+          widget.getCurrentSound((sound) => {
+            if (number !== request) return;
+            const isBlocked = sound?.policy && sound.policy !== 'ALLOW';
+            if (!sound || isBlocked) {
+              send({ event: 'fail', id: loaded, reason: sound ? sound.policy : 'missing' });
+              return;
+            }
+            if (startAt > 0) widget.seekTo(startAt * 1000);
+            if (isPlaying) widget.play();
+            reportTime();
+          });
+        });
+      }
+
+      function listen() {
+        const { PLAY, PAUSE, PLAY_PROGRESS, SEEK, FINISH, ERROR } = SC.Widget.Events;
+        widget.bind(PLAY, () => {
+          isPlaying = true;
+          reportTime();
+        });
+        widget.bind(PAUSE, () => {
+          isPlaying = false;
+          reportTime();
+        });
+        widget.bind(PLAY_PROGRESS, ({ currentPosition }) => {
+          const time = currentPosition / 1000;
+          if (Math.abs(time - position) < 0.2) return;
+          position = time;
+          isPlaying = true;
+          reportTime();
+        });
+        widget.bind(SEEK, ({ currentPosition }) => {
+          position = currentPosition / 1000;
+          reportTime();
+        });
+        widget.bind(FINISH, () => {
+          isPlaying = false;
+          send({ event: 'end', id: loaded });
+        });
+        widget.bind(ERROR, () => send({ event: 'fail', id: requested, reason: 'missing' }));
+      }
+
+      const embed = {
+        load(id, time, play) {
+          const number = ++request;
+          position = startAt = time;
+          isPlaying = play;
+          length = 0;
+          requested = id;
+          loaded = '';
+          if (widget) {
+            const callback = () => onLoaded(number);
+            widget.load('https://api.soundcloud.com/tracks/' + id, { ...OPTIONS, auto_play: false, callback });
+            return;
+          }
+          frame.src = widgetUrl('tracks/' + id, OPTIONS);
+          widget = SC.Widget(frame);
+          widget.bind(SC.Widget.Events.READY, () => {
+            listen();
+            onLoaded(request);
+          });
+        },
+        play: () => widget.play(),
+        pause: () => widget.pause(),
+        seek(time) {
+          position = startAt = time;
+          if (!loaded) return;
+          widget.seekTo(time * 1000);
+          reportTime();
+        },
+        stop() {
+          request++;
+          widget?.pause();
+        },
+        unmute: () => widget.setVolume(100),
+      };
+
+      // ---- likes of a profile, nothing is played
+
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const getSounds = () =>
+        Promise.race([
+          new Promise((resolve) => widget.getSounds((sounds) => resolve(sounds || []))),
+          wait(3000).then(() => []),
+        ]);
+
+      async function readLikes(user) {
+        let hasFailed = false;
+        frame.src = widgetUrl(`users/${user}/favorites`);
+        widget = SC.Widget(frame);
+        const ready = new Promise((resolve) => widget.bind(SC.Widget.Events.READY, resolve));
+        widget.bind(SC.Widget.Events.ERROR, () => (hasFailed = true));
+        await Promise.race([ready, wait(12000)]);
+        widget.setVolume(0);
+
+        let sounds = [];
+        for (let i = 0; i < 20 && !sounds.length && !hasFailed; i++) {
+          await wait(200);
+          sounds = await getSounds();
+        }
+        // The widget loads the next part of the list when it gets to the last song.
+        for (let part = 0; part < 30 && sounds.length; part++) {
+          widget.skip(sounds.length - 1);
+          widget.pause();
+          let longer = sounds;
+          for (let i = 0; i < 14 && longer.length <= sounds.length; i++) {
+            await wait(250);
+            longer = await getSounds();
+          }
+          widget.pause();
+          if (longer.length <= sounds.length) break;
+          sounds = longer;
+        }
+        return JSON.stringify(
+          sounds
+            .filter((sound) => sound.title)
+            .map((sound) => ({
+              id: sound.id,
+              title: sound.title,
+              uploader: sound.user?.username || '',
+              artist: sound.publisher_metadata?.artist || '',
+              length: Math.round((sound.full_duration || sound.duration) / 1000),
+              cover: sound.artwork_url || sound.user?.avatar_url || '',
+              policy: sound.policy || '',
+            }))
+        );
+      }
+
+      send({ event: 'pageReady' });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+"NSAudioCaptureUsageDescription" = "LifeIsMusic only listens to its own sound to keep the lyrics in time. Nothing is recorded.";
+"NSDownloadsFolderUsageDescription" = "To play music from the folder you have added.";
+"NSDocumentsFolderUsageDescription" = "To play music from the folder you have added.";
+"NSDesktopFolderUsageDescription" = "To play music from the folder you have added.";
+"NSRemovableVolumesUsageDescription" = "To play music from the disk you have added.";

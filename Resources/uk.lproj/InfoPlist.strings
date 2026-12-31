@@ -1,0 +1,5 @@
+"NSAudioCaptureUsageDescription" = "LifeIsMusic слухає лише власний звук, щоб слова збігалися зі співом. Нічого не записується.";
+"NSDownloadsFolderUsageDescription" = "Щоб грати музику з папки, яку ти додав.";
+"NSDocumentsFolderUsageDescription" = "Щоб грати музику з папки, яку ти додав.";
+"NSDesktopFolderUsageDescription" = "Щоб грати музику з папки, яку ти додав.";
+"NSRemovableVolumesUsageDescription" = "Щоб грати музику з диска, який ти додав.";
